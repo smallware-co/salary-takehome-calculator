@@ -1,0 +1,546 @@
+<!--
+  Salary Take-Home Calculator (Philippines)
+  Built by Jaren Cudilla — https://engineeredai.net
+  Free to use with attribution. Link back to https://engineeredai.net if you share or fork this.
+  Source: https://github.com/smallware-co/salary-takehome-calculator
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Salary Take-Home Calculator — EngineeredAI Tools</title>
+<meta name="description" content="Calculate your exact take-home pay in the Philippines. SSS, PhilHealth, Pag-IBIG, and income tax computed automatically. Plain English explanation of every deduction.">
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --amber: #F5A623;
+    --bg: #080808;
+    --bg-card: #0e0e0e;
+    --bg-card-hover: #131313;
+    --bg-input: #0c0c0c;
+    --border: #1c1c1c;
+    --border-mid: #262626;
+    --text: #e2e2e2;
+    --text-mid: #888;
+    --text-dim: #444;
+    --green: #4ade80;
+    --red: #f87171;
+    --blue: #60a5fa;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 14px; line-height: 1.6; min-height: 100vh; }
+
+  .nav { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; padding: 0 24px; height: 48px; background: rgba(8,8,8,0.95); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+  .nav-brand { font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: 0.1em; color: var(--text); text-decoration: none; }
+  .nav-brand span { color: var(--amber); }
+  .nav-sep { font-family: var(--mono); color: var(--text-dim); margin: 0 10px; font-size: 12px; }
+  .nav-path { font-family: var(--mono); font-size: 12px; color: var(--text-dim); }
+  .nav-path span { color: var(--amber); }
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+  .nav-link { font-family: var(--mono); font-size: 11px; color: var(--text-dim); text-decoration: none; transition: color 0.15s; }
+  .nav-link:hover { color: var(--amber); }
+
+  .layout { display: grid; grid-template-columns: 320px 1fr; min-height: calc(100vh - 48px); }
+
+  .panel-left { border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 28px 20px; gap: 20px; overflow-y: auto; }
+  .panel-title { font-family: var(--mono); font-size: 11px; color: var(--amber); letter-spacing: 0.12em; margin-bottom: 4px; }
+  .panel-heading { font-family: var(--mono); font-size: 18px; font-weight: 500; color: var(--text); line-height: 1.3; margin-bottom: 6px; }
+  .panel-heading em { color: var(--amber); font-style: normal; }
+  .panel-sub { font-size: 12px; color: var(--text-mid); line-height: 1.65; }
+  .divider { height: 1px; background: var(--border); flex-shrink: 0; }
+
+  .field-label { font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; color: var(--text-dim); margin-bottom: 7px; display: flex; align-items: center; justify-content: space-between; }
+  .field-label a { color: var(--amber); text-decoration: none; font-size: 10px; }
+  input[type="text"], input[type="number"], input[type="password"], select {
+    width: 100%; background: var(--bg-input); border: 1px solid var(--border-mid); border-radius: 3px;
+    color: var(--text); font-family: var(--mono); font-size: 12px; padding: 10px 12px;
+    outline: none; transition: border-color 0.15s;
+  }
+  input:focus, select:focus { border-color: var(--amber); }
+  input::placeholder { color: var(--text-dim); }
+  select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23444'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
+
+  .input-prefix { position: relative; }
+  .input-prefix-label { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-family: var(--mono); font-size: 12px; color: var(--text-dim); pointer-events: none; }
+  .input-prefix input { padding-left: 36px; }
+
+  .key-note { font-family: var(--mono); font-size: 10px; color: var(--text-dim); margin-top: 6px; line-height: 1.5; }
+  .key-note .ok { color: var(--green); }
+  .key-note a { color: var(--amber); text-decoration: none; }
+
+  /* TOGGLES */
+  .toggle-row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 3px; cursor: pointer; user-select: none; transition: border-color 0.15s; }
+  .toggle-row:hover { border-color: var(--border-mid); }
+  .toggle-row.checked { border-color: var(--border-mid); }
+  .toggle-check { width: 15px; height: 15px; border: 1px solid var(--border-mid); border-radius: 2px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; transition: all 0.15s; }
+  .toggle-row.checked .toggle-check { background: var(--amber); border-color: var(--amber); color: #000; }
+  .toggle-name { font-family: var(--mono); font-size: 11px; color: var(--text-mid); flex: 1; }
+
+  .run-btn { width: 100%; background: var(--amber); color: #000; border: none; border-radius: 3px; font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; padding: 12px; cursor: pointer; transition: background 0.15s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .run-btn:hover { background: #e8971f; }
+  .run-btn:disabled { background: #1e1e1e; color: var(--text-dim); cursor: not-allowed; }
+  .spinner { width: 13px; height: 13px; border: 2px solid rgba(0,0,0,0.3); border-top-color: #000; border-radius: 50%; animation: spin 0.7s linear infinite; display: none; }
+  .run-btn.loading .spinner { display: block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .error-msg { font-family: var(--mono); font-size: 11px; color: var(--red); padding: 9px 12px; background: rgba(248,113,113,0.06); border: 1px solid rgba(248,113,113,0.2); border-radius: 3px; display: none; line-height: 1.5; }
+  .error-msg.visible { display: block; }
+
+  /* RIGHT */
+  .panel-right { display: flex; flex-direction: column; overflow: hidden; }
+  .empty-state { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; font-family: var(--mono); font-size: 12px; color: var(--text-dim); padding: 40px; text-align: center; }
+  .empty-icon { font-size: 28px; opacity: 0.2; margin-bottom: 4px; }
+
+  .loading-state { flex: 1; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 40px; }
+  .loading-state.visible { display: flex; }
+  .loading-bar-wrap { width: 200px; height: 2px; background: var(--border); border-radius: 1px; overflow: hidden; }
+  .loading-bar { height: 100%; background: var(--amber); animation: loadBar 1.8s ease-in-out infinite; }
+  @keyframes loadBar { 0%{width:0%;margin-left:0} 50%{width:60%;margin-left:20%} 100%{width:0%;margin-left:100%} }
+  .loading-label { font-family: var(--mono); font-size: 11px; color: var(--text-dim); }
+
+  .output-wrap { display: none; flex-direction: column; height: 100%; }
+  .output-wrap.visible { display: flex; }
+  .output-toolbar { display: flex; align-items: center; padding: 12px 20px; border-bottom: 1px solid var(--border); gap: 10px; }
+  .output-label { font-family: var(--mono); font-size: 11px; color: var(--amber); letter-spacing: 0.1em; }
+  .toolbar-actions { margin-left: auto; display: flex; gap: 6px; }
+  .toolbar-btn { font-family: var(--mono); font-size: 10px; padding: 5px 12px; background: transparent; border: 1px solid var(--border-mid); border-radius: 2px; color: var(--text-dim); cursor: pointer; transition: all 0.15s; }
+  .toolbar-btn:hover { border-color: var(--amber); color: var(--amber); }
+  .toolbar-btn.copied { border-color: var(--green); color: var(--green); }
+
+  .output-body { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+  .output-body::-webkit-scrollbar { width: 4px; }
+  .output-body::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 2px; }
+
+  /* TAKEHOME CARD */
+  .takehome-hero { background: var(--bg-card); border: 1px solid var(--border); border-radius: 4px; padding: 24px; text-align: center; animation: fadeUp 0.3s ease both; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .takehome-label { font-family: var(--mono); font-size: 11px; color: var(--text-dim); letter-spacing: 0.1em; margin-bottom: 8px; }
+  .takehome-amount { font-family: var(--mono); font-size: 36px; font-weight: 600; color: var(--green); margin-bottom: 4px; }
+  .takehome-period { font-family: var(--mono); font-size: 11px; color: var(--text-dim); }
+  .takehome-gross { font-family: var(--mono); font-size: 12px; color: var(--text-mid); margin-top: 8px; }
+
+  /* BREAKDOWN */
+  .breakdown-section { animation: fadeUp 0.3s ease both; animation-delay: 0.1s; }
+  .section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .section-title { font-family: var(--mono); font-size: 11px; color: var(--amber); letter-spacing: 0.1em; }
+  .section-line { flex: 1; height: 1px; background: var(--border); }
+
+  .breakdown-table { width: 100%; border-collapse: collapse; }
+  .breakdown-table tr { border-bottom: 1px solid var(--border); }
+  .breakdown-table tr:last-child { border-bottom: none; }
+  .breakdown-table td { padding: 10px 14px; font-size: 13px; }
+  .breakdown-table td:first-child { color: var(--text-mid); }
+  .breakdown-table td:last-child { font-family: var(--mono); font-size: 12px; text-align: right; }
+  .breakdown-table tr.deduction td:last-child { color: var(--red); }
+  .breakdown-table tr.total td { font-weight: 600; color: var(--text); border-top: 1px solid var(--border-mid); }
+  .breakdown-table tr.total td:last-child { color: var(--green); font-size: 14px; }
+  .breakdown-table tr.gross td:last-child { color: var(--amber); }
+  .breakdown-table { background: var(--bg-card); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+
+  /* VISUAL BAR */
+  .income-bar { background: var(--bg-card); border: 1px solid var(--border); border-radius: 4px; padding: 16px; animation: fadeUp 0.3s ease both; animation-delay: 0.15s; }
+  .bar-label { font-family: var(--mono); font-size: 10px; color: var(--text-dim); margin-bottom: 10px; letter-spacing: 0.08em; }
+  .bar-track { height: 24px; background: var(--border); border-radius: 3px; overflow: hidden; display: flex; }
+  .bar-segment { height: 100%; transition: width 0.8s ease; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 9px; font-weight: 600; overflow: hidden; }
+  .bar-segment.takehome { background: var(--green); color: #000; }
+  .bar-segment.tax { background: var(--red); color: #fff; }
+  .bar-segment.sss { background: #60a5fa; color: #000; }
+  .bar-segment.philhealth { background: #c084fc; color: #000; }
+  .bar-segment.pagibig { background: var(--amber); color: #000; }
+  .bar-legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 10px; color: var(--text-dim); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+  /* AI EXPLANATION */
+  .ai-explanation { background: var(--bg-card); border: 1px solid var(--border); border-left: 2px solid var(--amber); border-radius: 4px; padding: 16px; font-size: 13px; color: var(--text-mid); line-height: 1.7; animation: fadeUp 0.3s ease both; animation-delay: 0.2s; }
+  .ai-explanation .ai-label { font-family: var(--mono); font-size: 10px; color: var(--amber); letter-spacing: 0.1em; margin-bottom: 10px; display: block; }
+  .ai-explanation p { margin-bottom: 8px; }
+  .ai-explanation p:last-child { margin-bottom: 0; }
+
+  .disclaimer { font-family: var(--mono); font-size: 10px; color: var(--text-dim); padding: 10px 14px; background: #0a0a0a; border: 1px solid var(--border); border-radius: 3px; line-height: 1.6; animation: fadeUp 0.3s ease both; animation-delay: 0.25s; }
+
+  @media (max-width: 768px) {
+    .layout { grid-template-columns: 1fr; }
+    .panel-left { border-right: none; border-bottom: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="https://engineeredai.net" class="nav-brand">ENGINEERED<span>AI</span></a>
+  <span class="nav-sep">//</span>
+  <span class="nav-path">tools <span>/ salary-takehome-calculator</span></span>
+  <div class="nav-right">
+    <a href="https://engineeredai.net/tools" class="nav-link">← all tools</a>
+    <a href="https://github.com/smallware-co/salary-takehome-calculator" target="_blank" rel="noopener" class="nav-link">github ↗</a>
+  </div>
+</nav>
+
+<div class="layout">
+  <div class="panel-left">
+    <div>
+      <div class="panel-title">// salary-takehome-calculator</div>
+      <div class="panel-heading">Gross to net.<br><em>What you actually earn.</em></div>
+      <p class="panel-sub">Enter your monthly salary. Get your exact take-home pay after SSS, PhilHealth, Pag-IBIG, and income tax — with a plain English explanation of every deduction.</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- SALARY INPUT -->
+    <div>
+      <div class="field-label">MONTHLY GROSS SALARY</div>
+      <div class="input-prefix">
+        <span class="input-prefix-label">₱</span>
+        <input type="number" id="grossSalary" placeholder="e.g. 35000" min="0" step="500">
+      </div>
+    </div>
+
+    <!-- EMPLOYMENT TYPE -->
+    <div>
+      <div class="field-label">EMPLOYMENT TYPE</div>
+      <select id="employmentType">
+        <option value="regular">Regular Employee</option>
+        <option value="contractual">Contractual / Project-based</option>
+        <option value="freelance">Freelancer / Self-employed</option>
+      </select>
+    </div>
+
+    <!-- PAYROLL FREQUENCY -->
+    <div>
+      <div class="field-label">PAYROLL FREQUENCY</div>
+      <select id="payFreq">
+        <option value="monthly">Monthly</option>
+        <option value="semimonthly">Semi-monthly (15th & 30th)</option>
+        <option value="biweekly">Bi-weekly</option>
+      </select>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- DEDUCTIONS TOGGLES -->
+    <div>
+      <div class="field-label" style="margin-bottom:10px;">GOVERNMENT DEDUCTIONS</div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div class="toggle-row checked" onclick="toggleDed(this,'sss')" id="tog-sss">
+          <div class="toggle-check">✓</div>
+          <span class="toggle-name">SSS</span>
+          <span style="font-family:var(--mono);font-size:10px;color:var(--text-dim);" id="sss-amount"></span>
+        </div>
+        <div class="toggle-row checked" onclick="toggleDed(this,'philhealth')" id="tog-philhealth">
+          <div class="toggle-check">✓</div>
+          <span class="toggle-name">PhilHealth</span>
+          <span style="font-family:var(--mono);font-size:10px;color:var(--text-dim);" id="philhealth-amount"></span>
+        </div>
+        <div class="toggle-row checked" onclick="toggleDed(this,'pagibig')" id="tog-pagibig">
+          <div class="toggle-check">✓</div>
+          <span class="toggle-name">Pag-IBIG</span>
+          <span style="font-family:var(--mono);font-size:10px;color:var(--text-dim);" id="pagibig-amount"></span>
+        </div>
+        <div class="toggle-row checked" onclick="toggleDed(this,'tax')" id="tog-tax">
+          <div class="toggle-check">✓</div>
+          <span class="toggle-name">Withholding Tax</span>
+          <span style="font-family:var(--mono);font-size:10px;color:var(--text-dim);" id="tax-amount"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADDITIONAL DEDUCTIONS -->
+    <div>
+      <div class="field-label">ADDITIONAL DEDUCTIONS <span style="color:var(--text-dim);font-size:9px;">optional</span></div>
+      <div class="input-prefix">
+        <span class="input-prefix-label">₱</span>
+        <input type="number" id="additionalDed" placeholder="e.g. loan, insurance..." min="0" step="100">
+      </div>
+    </div>
+
+    <!-- AI EXPLANATION -->
+    <div>
+      <div class="field-label">
+        <span>🔒 AI EXPLANATION <span style="color:var(--text-dim);font-size:9px;">optional</span></span>
+        <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">get free key →</a>
+      </div>
+      <input type="password" id="apiKey" placeholder="Gemini / OpenAI / Anthropic key">
+      <div class="key-note" id="keyNote">With a key, AI explains your deductions in plain English.</div>
+      <select id="provider" style="margin-top:8px;">
+        <option value="gemini">Gemini (Google)</option>
+        <option value="openai">OpenAI</option>
+        <option value="anthropic">Anthropic (Claude)</option>
+      </select>
+    </div>
+
+    <div class="error-msg" id="errorMsg"></div>
+
+    <button class="run-btn" id="runBtn" onclick="calculate()">
+      <div class="spinner"></div>
+      <span id="runBtnText">Calculate Take-Home →</span>
+    </button>
+  </div>
+
+  <div class="panel-right">
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon">₱</div>
+      <p style="color:var(--text-mid);font-size:13px;">Your breakdown will appear here.</p>
+      <p>Enter your gross salary and hit <span style="color:var(--amber);">Calculate →</span></p>
+    </div>
+
+    <div class="loading-state" id="loadingState">
+      <div class="loading-bar-wrap"><div class="loading-bar"></div></div>
+      <div class="loading-label" id="loadingLabel">// computing deductions...</div>
+    </div>
+
+    <div class="output-wrap" id="outputWrap">
+      <div class="output-toolbar">
+        <span class="output-label">// take-home breakdown</span>
+        <div class="toolbar-actions">
+          <button class="toolbar-btn" onclick="copyBreakdown()">copy breakdown</button>
+          <button class="toolbar-btn" onclick="resetCalc()">new calculation</button>
+        </div>
+      </div>
+      <div class="output-body" id="outputBody"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const savedKey = localStorage.getItem('sw_api_key');
+  const savedProvider = localStorage.getItem('sw_provider');
+  if (savedKey) { document.getElementById('apiKey').value = savedKey; document.getElementById('keyNote').innerHTML = '<span class="ok">✓</span> Key loaded.'; }
+  if (savedProvider) document.getElementById('provider').value = savedProvider;
+  document.getElementById('apiKey').addEventListener('input', () => {
+    const v = document.getElementById('apiKey').value.trim();
+    if (v.length > 10) localStorage.setItem('sw_api_key', v);
+  });
+  document.getElementById('provider').addEventListener('change', () => localStorage.setItem('sw_provider', document.getElementById('provider').value));
+
+  const dedState = { sss: true, philhealth: true, pagibig: true, tax: true };
+  function toggleDed(row, key) {
+    dedState[key] = !dedState[key];
+    row.classList.toggle('checked', dedState[key]);
+    row.querySelector('.toggle-check').textContent = dedState[key] ? '✓' : '';
+  }
+
+  function showError(msg) { const e = document.getElementById('errorMsg'); e.textContent = msg; e.classList.add('visible'); }
+  function hideError() { document.getElementById('errorMsg').classList.remove('visible'); }
+
+  function fmt(n) { return '₱' + n.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+  // 2024 PH Contribution Tables
+  function computeSSS(gross) {
+    // SSS 2024: 4.5% employee share, max MSC ₱30,000
+    const msc = Math.min(Math.max(gross, 4250), 30000);
+    return Math.round(msc * 0.045 / 100) * 100;
+  }
+
+  function computePhilHealth(gross) {
+    // PhilHealth 2024: 5% total, employee pays 2.5%, min ₱500, max ₱5,000 (based on ₱10k-₱100k range)
+    const rate = 0.025;
+    const contribution = gross * rate;
+    return Math.min(Math.max(contribution, 250), 2500);
+  }
+
+  function computePagIBIG(gross) {
+    // Pag-IBIG: 2% employee, max ₱100 per month (on salary ≤₱1500: 1%)
+    if (gross <= 1500) return Math.round(gross * 0.01);
+    return Math.min(Math.round(gross * 0.02), 100);
+  }
+
+  function computeWithholdingTax(gross, sss, philhealth, pagibig) {
+    // BIR 2024 tax table (monthly)
+    const taxableIncome = gross - sss - philhealth - pagibig;
+    if (taxableIncome <= 20833) return 0;
+    if (taxableIncome <= 33333) return (taxableIncome - 20833) * 0.20;
+    if (taxableIncome <= 66667) return 2500 + (taxableIncome - 33333) * 0.25;
+    if (taxableIncome <= 166667) return 10833.33 + (taxableIncome - 66667) * 0.30;
+    if (taxableIncome <= 666667) return 40833.33 + (taxableIncome - 166667) * 0.32;
+    return 200833.33 + (taxableIncome - 666667) * 0.35;
+  }
+
+  async function callAI(key, provider, prompt) {
+    if (provider === 'gemini') {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+      if (!res.ok) throw new Error('Gemini error');
+      const d = await res.json(); return d.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    } else if (provider === 'openai') {
+      const res = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
+        body: JSON.stringify({ model: 'gpt-4o-mini', messages: [{ role: 'user', content: prompt }], max_tokens: 600 })
+      });
+      if (!res.ok) throw new Error('OpenAI error');
+      const d = await res.json(); return d.choices?.[0]?.message?.content || '';
+    } else {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+        body: JSON.stringify({ model: 'claude-haiku-4-5-20251001', max_tokens: 600, messages: [{ role: 'user', content: prompt }] })
+      });
+      if (!res.ok) throw new Error('Anthropic error');
+      const d = await res.json(); return d.content?.[0]?.text || '';
+    }
+  }
+
+  async function calculate() {
+    hideError();
+    const gross = parseFloat(document.getElementById('grossSalary').value);
+    if (!gross || gross <= 0) { showError('Enter a valid gross salary.'); return; }
+
+    const employmentType = document.getElementById('employmentType').value;
+    const payFreq = document.getElementById('payFreq').value;
+    const additionalDed = parseFloat(document.getElementById('additionalDed').value) || 0;
+    const key = document.getElementById('apiKey').value.trim();
+    const provider = document.getElementById('provider').value;
+
+    const btn = document.getElementById('runBtn');
+    btn.disabled = true; btn.classList.add('loading');
+    document.getElementById('runBtnText').textContent = 'Calculating...';
+    document.getElementById('emptyState').style.display = 'none';
+    document.getElementById('loadingState').classList.add('visible');
+    document.getElementById('loadingLabel').textContent = '// computing deductions...';
+    document.getElementById('outputWrap').classList.remove('visible');
+
+    // Compute deductions
+    const sss = dedState.sss ? computeSSS(gross) : 0;
+    const philhealth = dedState.philhealth ? computePhilHealth(gross) : 0;
+    const pagibig = dedState.pagibig ? computePagIBIG(gross) : 0;
+    const tax = dedState.tax ? computeWithholdingTax(gross, sss, philhealth, pagibig) : 0;
+    const totalDed = sss + philhealth + pagibig + tax + additionalDed;
+    const takeHome = gross - totalDed;
+
+    // Update toggle labels
+    document.getElementById('sss-amount').textContent = sss > 0 ? fmt(sss) : '';
+    document.getElementById('philhealth-amount').textContent = philhealth > 0 ? fmt(philhealth) : '';
+    document.getElementById('pagibig-amount').textContent = pagibig > 0 ? fmt(pagibig) : '';
+    document.getElementById('tax-amount').textContent = tax > 0 ? fmt(tax) : '';
+
+    // Per paycheck
+    const periods = payFreq === 'monthly' ? 1 : payFreq === 'semimonthly' ? 2 : 2.17;
+    const perPaycheck = takeHome / periods;
+    const periodLabel = payFreq === 'monthly' ? 'monthly' : payFreq === 'semimonthly' ? 'per paycheck (semi-monthly)' : 'per paycheck (bi-weekly)';
+
+    // AI explanation
+    let aiText = null;
+    if (key) {
+      document.getElementById('loadingLabel').textContent = '// generating explanation...';
+      try {
+        const prompt = `You are a Philippine compensation expert. Explain this salary breakdown in plain, friendly English — like you're talking to a regular employee, not an accountant. Keep it to 3-4 short paragraphs. Be conversational and helpful.
+
+Gross Monthly Salary: ${fmt(gross)}
+SSS: ${fmt(sss)}
+PhilHealth: ${fmt(philhealth)}
+Pag-IBIG: ${fmt(pagibig)}
+Withholding Tax: ${fmt(tax)}
+${additionalDed > 0 ? `Additional Deductions: ${fmt(additionalDed)}` : ''}
+Total Deductions: ${fmt(totalDed)}
+Net Take-Home: ${fmt(takeHome)}
+Employment Type: ${employmentType}
+
+Explain what each deduction is for, why it matters for the employee, and any practical tips. Don't use bullet points — write in flowing paragraphs.`;
+        aiText = await callAI(key, provider, prompt);
+      } catch(e) { /* optional, silent fail */ }
+    }
+
+    document.getElementById('loadingState').classList.remove('visible');
+    btn.disabled = false; btn.classList.remove('loading');
+    document.getElementById('runBtnText').textContent = 'Calculate Take-Home →';
+
+    renderResult({ gross, sss, philhealth, pagibig, tax, additionalDed, totalDed, takeHome, perPaycheck, periodLabel, employmentType, aiText });
+  }
+
+  function renderResult({ gross, sss, philhealth, pagibig, tax, additionalDed, totalDed, takeHome, perPaycheck, periodLabel, employmentType, aiText }) {
+    const pct = (val) => ((val / gross) * 100).toFixed(1);
+    const takeHomePct = parseFloat(pct(takeHome));
+    const taxPct = parseFloat(pct(tax));
+    const sssPct = parseFloat(pct(sss));
+    const phPct = parseFloat(pct(philhealth));
+    const piPct = parseFloat(pct(pagibig));
+
+    const body = document.getElementById('outputBody');
+    body.innerHTML = `
+      <div class="takehome-hero">
+        <div class="takehome-label">// your take-home pay</div>
+        <div class="takehome-amount">${takeHome.toLocaleString('en-PH', {minimumFractionDigits:2,maximumFractionDigits:2})}</div>
+        <div class="takehome-period">${periodLabel}</div>
+        <div class="takehome-gross">from gross salary of ${fmt(gross)}</div>
+      </div>
+
+      <div class="income-bar">
+        <div class="bar-label">// income breakdown</div>
+        <div class="bar-track">
+          <div class="bar-segment takehome" style="width:${takeHomePct}%">${takeHomePct > 10 ? takeHomePct+'%' : ''}</div>
+          <div class="bar-segment tax" style="width:${taxPct}%">${taxPct > 5 ? 'Tax' : ''}</div>
+          <div class="bar-segment sss" style="width:${sssPct}%">${sssPct > 3 ? 'SSS' : ''}</div>
+          <div class="bar-segment philhealth" style="width:${phPct}%">${phPct > 2 ? 'PH' : ''}</div>
+          <div class="bar-segment pagibig" style="width:${piPct}%">${piPct > 1 ? 'PI' : ''}</div>
+        </div>
+        <div class="bar-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Take-home ${takeHomePct}%</div>
+          ${tax > 0 ? `<div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Tax ${taxPct}%</div>` : ''}
+          ${sss > 0 ? `<div class="legend-item"><div class="legend-dot" style="background:#60a5fa"></div>SSS ${sssPct}%</div>` : ''}
+          ${philhealth > 0 ? `<div class="legend-item"><div class="legend-dot" style="background:#c084fc"></div>PhilHealth ${phPct}%</div>` : ''}
+          ${pagibig > 0 ? `<div class="legend-item"><div class="legend-dot" style="background:var(--amber)"></div>Pag-IBIG ${piPct}%</div>` : ''}
+        </div>
+      </div>
+
+      <div class="breakdown-section">
+        <div class="section-header">
+          <span class="section-title">// full breakdown</span>
+          <div class="section-line"></div>
+        </div>
+        <table class="breakdown-table">
+          <tr class="gross"><td>Gross Monthly Salary</td><td>${fmt(gross)}</td></tr>
+          ${sss > 0 ? `<tr class="deduction"><td>SSS Contribution</td><td>- ${fmt(sss)}</td></tr>` : ''}
+          ${philhealth > 0 ? `<tr class="deduction"><td>PhilHealth Contribution</td><td>- ${fmt(philhealth)}</td></tr>` : ''}
+          ${pagibig > 0 ? `<tr class="deduction"><td>Pag-IBIG Contribution</td><td>- ${fmt(pagibig)}</td></tr>` : ''}
+          ${tax > 0 ? `<tr class="deduction"><td>Withholding Tax (BIR)</td><td>- ${fmt(tax)}</td></tr>` : ''}
+          ${additionalDed > 0 ? `<tr class="deduction"><td>Additional Deductions</td><td>- ${fmt(additionalDed)}</td></tr>` : ''}
+          <tr class="deduction"><td style="color:var(--text-dim);">Total Deductions</td><td>- ${fmt(totalDed)}</td></tr>
+          <tr class="total"><td>Net Take-Home Pay</td><td>${fmt(takeHome)}</td></tr>
+        </table>
+      </div>
+
+      ${aiText ? `
+      <div class="ai-explanation">
+        <span class="ai-label">// plain english explanation</span>
+        ${aiText.split('\n').filter(p => p.trim()).map(p => `<p>${p}</p>`).join('')}
+      </div>` : ''}
+
+      <div class="disclaimer">
+        // disclaimer — Figures are estimates based on 2024 BIR, SSS, PhilHealth, and Pag-IBIG contribution tables. Actual deductions may vary based on your employer, benefits, and other factors. Consult your HR or a licensed accountant for exact figures.
+      </div>
+    `;
+
+    window._lastCalc = { gross, sss, philhealth, pagibig, tax, additionalDed, totalDed, takeHome };
+    document.getElementById('outputWrap').classList.add('visible');
+    document.getElementById('emptyState').style.display = 'none';
+  }
+
+  function copyBreakdown() {
+    if (!window._lastCalc) return;
+    const { gross, sss, philhealth, pagibig, tax, additionalDed, totalDed, takeHome } = window._lastCalc;
+    const text = `SALARY TAKE-HOME BREAKDOWN\n${'='.repeat(40)}\nGross Monthly Salary: ${fmt(gross)}\n\nDEDUCTIONS:\nSSS: ${fmt(sss)}\nPhilHealth: ${fmt(philhealth)}\nPag-IBIG: ${fmt(pagibig)}\nWithholding Tax: ${fmt(tax)}${additionalDed > 0 ? `\nAdditional: ${fmt(additionalDed)}` : ''}\nTotal Deductions: ${fmt(totalDed)}\n\nNET TAKE-HOME: ${fmt(takeHome)}\n\n---\nCalculated by salary-takehome-calculator | engineeredai.net/tools`;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.querySelector('.toolbar-btn');
+      btn.textContent = 'copied ✓'; btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'copy breakdown'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+
+  function resetCalc() {
+    document.getElementById('outputWrap').classList.remove('visible');
+    document.getElementById('emptyState').style.display = 'flex';
+    document.getElementById('grossSalary').value = '';
+    window._lastCalc = null;
+  }
+
+  document.getElementById('grossSalary').addEventListener('keydown', e => { if (e.key === 'Enter') calculate(); });
+</script>
+</body>
+</html>
